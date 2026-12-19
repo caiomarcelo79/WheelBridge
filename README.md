@@ -78,7 +78,10 @@ dotnet run --project tools\WheelProbe -- --quick
 
 ## Publicando no GitHub (Releases Automáticas)
 
-O workflow [`.github/workflows/ci-release.yml`](.github/workflows/ci-release.yml) roda testes em todo push/PR e publica automaticamente `WheelBridge.exe`, `WheelBridge-Lite.exe` e `SHA256SUMS.txt` na aba **Releases** sempre que uma tag `v*` é enviada:
+O workflow [`.github/workflows/ci-release.yml`](.github/workflows/ci-release.yml) roda testes em todo push/PR e publica automaticamente `WheelBridge.exe`, `WheelBridge-Lite.exe` e `SHA256SUMS.txt` na aba **Releases** de duas formas:
+
+1. **1 clique no GitHub (sem terminal):** abra **Actions → Build, Test & Release All-in-One → Run workflow**, informe `release_tag` (ex.: `v2.1.0`), marque `prerelease` se desejar e clique em **Run workflow**.
+2. **Via tag Git:**
 
 ```powershell
 git tag -a v2.1.0 -m "WheelBridge v2.1.0"

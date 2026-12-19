@@ -7,6 +7,17 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag da release para publicar (ex: v2.1.0). Deixe vazio para gerar apenas artefato de teste."
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Marcar como pré-lançamento (Pre-release)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -26,6 +37,39 @@ jobs:
 
       - name: Restore & Test
         run: dotnet test WheelBridge.sln -c Release
+
+      - name: Resolve Release Metadata
+        id: meta
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        shell: powershell
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = ""
+          $shouldPublish = "false"
+
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $tag = $env:GITHUB_REF_NAME
+            $shouldPublish = "true"
+          }
+          elseif ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch") {
+            $rawTag = if ($null -ne $env:INPUT_RELEASE_TAG) { $env:INPUT_RELEASE_TAG.Trim() } else { "" }
+            if (-not [string]::IsNullOrWhiteSpace($rawTag)) {
+              if (-not $rawTag.StartsWith("v", [System.StringComparison]::OrdinalIgnoreCase)) {
+                $rawTag = "v$rawTag"
+              }
+              if ($rawTag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$') {
+                throw "Tag inválida '$rawTag'. Use o formato semântico, por exemplo: v2.1.0"
+              }
+              $tag = $rawTag
+              $shouldPublish = "true"
+            }
+          }
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "should_publish=$shouldPublish" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "Release tag resolved: '$tag' (publish=$shouldPublish)"
 
       - name: Ensure All 4 Official Driver Installers
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
@@ -61,11 +105,22 @@ jobs:
           path: release/*
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.meta.outputs.should_publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: "WheelBridge ${{ github.ref_name }}"
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "WheelBridge ${{ steps.meta.outputs.tag }}"
+          prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
           generate_release_notes: true
+          body: |
+            ## Downloads
+
+            | Arquivo | Descrição |
+            |---|---|
+            | **`WheelBridge.exe`** | **All-in-One (Offline)** — inclui runtime .NET 8 e os 4 instaladores oficiais embutidos (`ViGEmBus`, `HidHide`, `usbip-win2`, `vJoy`). |
+            | **`WheelBridge-Lite.exe`** | **Lite (Online)** — executável menor com runtime .NET 8 (baixa drivers sob demanda). |
+            | **`SHA256SUMS.txt`** | Hashes SHA-256 para verificação de integridade dos executáveis. |
           files: |
             release/WheelBridge.exe
             release/WheelBridge-Lite.exe
