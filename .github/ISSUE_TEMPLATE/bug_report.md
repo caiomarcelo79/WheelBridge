@@ -1,6 +1,6 @@
 ---
 name: Relatório de Bug
-about: Informe um erro, falha de FFB, problema de mapeamento ou crash no KalganBridge
+about: Informe um erro, falha de FFB, problema de mapeamento ou crash no WheelBridge
 title: "[Bug] "
 labels: bug
 ---
@@ -9,7 +9,7 @@ labels: bug
 Descreva de forma clara o que aconteceu e o que você esperava que acontecesse.
 
 ## Ambiente
-- **Versão do KalganBridge:** (ex.: v2.1.0 All-in-One / Lite)
+- **Versão do WheelBridge:** (ex.: v2.1.0 All-in-One / Lite)
 - **Windows:** (ex.: Windows 11 23H2)
 - **Volante físico (marca, modelo e VID:PID):** (ex.: Kalkan G500 `11FF:2355`)
 - **Volante virtual e backend ativos:** (ex.: Logitech G29 via `usbip-win2`, vJoy, Xbox 360 via `ViGEmBus`)
@@ -27,7 +27,7 @@ Descreva de forma clara o que aconteceu e o que você esperava que acontecesse.
 2. ...
 3. ...
 
-## Saída do `KalganProbe --quick` (opcional, mas muito útil)
+## Saída do `WheelProbe --quick` (opcional, mas muito útil)
 ```text
-Cole aqui a saída de: dotnet run --project tools\KalganProbe -- --quick
+Cole aqui a saída de: dotnet run --project tools\WheelProbe -- --quick
 ```

@@ -1,0 +1,863 @@
+<Window x:Class="WheelBridge.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WheelBridge — Ponte Universal de Volantes" Icon="pack://application:,,,/Assets/wheelbridge.ico"
+        Height="780" Width="1040" MinHeight="660" MinWidth="880"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen">
+
+    <DockPanel Margin="14">
+        <!-- Top Status Bar -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Image Source="pack://application:,,,/Assets/logo.png" Width="30" Height="30"
+                       RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,10,0" VerticalAlignment="Center" />
+                <Ellipse x:Name="StatusDot" Grid.Column="1" Width="12" Height="12" Fill="{StaticResource Warn}" Margin="0,0,10,0" VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusTitle" Text="Iniciando..." FontWeight="SemiBold" FontSize="14" />
+                    <TextBlock x:Name="StatusDetail" Text="" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <Border x:Name="HardwareModeBadge" Grid.Column="3" Background="#252834" CornerRadius="4" Padding="10,5" Margin="10,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="HardwareModeText" Text="Detectando volante físico..." FontSize="11.5" FontWeight="SemiBold" />
+                </Border>
+
+                <Button x:Name="QuickInstallDriverBtn" Grid.Column="4" Content="Instalar Driver" Click="OnQuickOpenDriversClick"
+                        Background="{StaticResource Warn}" BorderBrush="{StaticResource Warn}" Foreground="#14161D" FontWeight="SemiBold"
+                        Visibility="Collapsed" Margin="0,0,8,0" Padding="10,6" />
+                <Button x:Name="VirtualPlugBtn" Grid.Column="5" Content="Desplugar Virtual" Click="OnToggleVirtualPlugClick" Margin="0,0,8,0" Padding="10,6" />
+                <Button Grid.Column="6" Content="Reabrir Volante" Click="OnReopenWheelClick" Margin="0,0,8,0" Padding="10,6" />
+                <Button Grid.Column="7" Content="Reassumir 1ª" Click="OnResyncGearClick" Padding="10,6" />
+            </Grid>
+        </Border>
+
+        <!-- Kalkan F201 No-FFB Warning Banner (visible only when in PID F201) -->
+        <Border x:Name="NoFfbWarningBanner" DockPanel.Dock="Top" Background="#4D231C" BorderBrush="#E55B4A" BorderThickness="1"
+                CornerRadius="6" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
+            <TextBlock x:Name="NoFfbWarningText" Foreground="#FFD8D2" TextWrapping="Wrap" FontSize="12"
+                       Text="ATENÇÃO: Kalkan G500 detectado no modo Gamepad (PID F201, SEM Force Feedback). Alterne a chave / modo do volante para PC DirectInput (PID 2355) para ter 7 eixos, 24 botões e Force Feedback completo." />
+        </Border>
+
+        <TabControl x:Name="Tabs" Background="{StaticResource Bg}" BorderThickness="0">
+            <!-- TAB 1: Monitor & Modo Ativo -->
+            <TabItem Header="Monitor &amp; Modo Ativo">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,10,0,0">
+                        <!-- CARD 1: Simplified 1-Selector Virtual Wheel & Auto-Config -->
+                        <GroupBox Header="Volante Simulado &amp; Configuração Fácil (1 Clique)">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="QuickWheelSelectorCombo" SelectionChanged="OnQuickWheelSelectorChanged" Margin="0,0,8,0" />
+                                    <Button x:Name="AutoConfigureBtn" Grid.Column="1" Content="🔍 Auto-Configurar"
+                                            Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White"
+                                            FontWeight="SemiBold" Click="OnAutoConfigureClick" Padding="14,6" Margin="0" />
+                                </Grid>
+                                <Border Background="#161820" CornerRadius="4" Padding="10,7" Margin="0,8,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="ActiveProfileLabel" Text="Perfil ativo: -" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="ModeGuidanceText" Text="" Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- CARD 2: Rotation Limit & Physical Hard-Lock -->
+                        <GroupBox Header="Limite de Rotação (Graus) &amp; Trava Física (Hard-Lock)">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button x:Name="AngleBtn270" Content="270°" Tag="270" Style="{StaticResource PillButton}" Click="OnAnglePresetClick" />
+                                    <Button x:Name="AngleBtn360" Content="360°" Tag="360" Style="{StaticResource PillButton}" Click="OnAnglePresetClick" />
+                                    <Button x:Name="AngleBtn540" Content="540°" Tag="540" Style="{StaticResource PillButton}" Click="OnAnglePresetClick" />
+                                    <Button x:Name="AngleBtn720" Content="720°" Tag="720" Style="{StaticResource PillButton}" Click="OnAnglePresetClick" />
+                                    <Button x:Name="AngleBtn900" Content="900°" Tag="900" Style="{StaticResource PillButton}" Click="OnAnglePresetClick" />
+                                    <Button x:Name="AngleBtn1080" Content="1080°" Tag="1080" Style="{StaticResource PillButton}" Click="OnAnglePresetClick" />
+                                </WrapPanel>
+                                <Grid Margin="0,2,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="62" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Ângulo personalizado:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <Slider x:Name="QuickAngleSlider" Grid.Column="1" Minimum="90" Maximum="1080" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="OnQuickAngleSliderChanged" />
+                                    <TextBlock x:Name="QuickAngleVal" Grid.Column="2" Text="270°" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="1*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Modo da trava física (FFB End-Stop)" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3" />
+                                        <ComboBox x:Name="QuickLockModeCombo" SelectionChanged="OnQuickLockModeChanged" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Curso físico do volante" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3" />
+                                        <ComboBox x:Name="QuickPhysicalRotCombo" SelectionChanged="OnQuickPhysicalRotChanged" />
+                                    </StackPanel>
+                                    <Border x:Name="LockStatusBadge" Grid.Column="4" Background="#252834" CornerRadius="4" Padding="10,6" VerticalAlignment="Bottom">
+                                        <TextBlock x:Name="LockStatusText" Text="Livre" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Muted}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="QuickAngleLiveSummary" Text="Ângulo físico: 0.0° | Limite ativo: 270° (±135°) | Saída: 0%"
+                                           Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,7,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- CARD 3: Transmission Mode (H-Shifter / Paddles / Both) -->
+                        <GroupBox Header="Troca de Marchas: Câmbio H ou Borboletas">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="TransBtnHShifter" Grid.Column="0" Content="🕹️ Somente Câmbio H" Tag="HShifterOnly"
+                                            Style="{StaticResource PillButton}" Margin="0" Click="OnTransmissionModeClick" />
+                                    <Button x:Name="TransBtnPaddles" Grid.Column="2" Content="🦋 Somente Borboletas" Tag="PaddlesOnly"
+                                            Style="{StaticResource PillButton}" Margin="0" Click="OnTransmissionModeClick" />
+                                    <Button x:Name="TransBtnBoth" Grid.Column="4" Content="🔀 Ambos (Câmbio + Borboletas)" Tag="Both"
+                                            Style="{StaticResource PillButton}" Margin="0" Click="OnTransmissionModeClick" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox x:Name="QuickAutoClutchPaddlesCheck"
+                                              Content="Auto-embreagem nas borboletas (para jogos em Manual + Embreagem)"
+                                              Checked="OnQuickAutoClutchPaddlesChanged" Unchecked="OnQuickAutoClutchPaddlesChanged" Margin="0,0,16,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="TransmissionModeSummary" Text="" Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- Collapsible Advanced Options -->
+                        <Expander Header="⚙ Opções Avançadas: Dispositivo Físico, Driver, Protocolo &amp; Ferramentas" IsExpanded="False">
+                            <StackPanel>
+                                <Grid Margin="0,4,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.2*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="1.2*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Volante Físico Conectado (DirectInput)" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                    <ComboBox x:Name="PhysicalDeviceCombo" Grid.Row="1" Grid.Column="0" SelectionChanged="OnPhysicalDeviceChanged" Margin="0,0,6,0" />
+                                    <Button Grid.Row="1" Grid.Column="1" Content="Atualizar" Click="OnRefreshPhysicalDevicesClick" Padding="10,5" Margin="0" />
+
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Template de Calibração / Marca do Volante" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                    <ComboBox x:Name="RigTemplateCombo" Grid.Row="1" Grid.Column="3" Margin="0,0,6,0" />
+                                    <Button Grid.Row="1" Grid.Column="4" Content="Aplicar Template" Click="OnApplySelectedTemplateClick" Padding="10,5" Margin="0,0,6,0" />
+                                    <Button Grid.Row="1" Grid.Column="5" Content="Assistente" Click="OnOpenWizardTabClick" Padding="10,5" Margin="0" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="8" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="0">
+                                        <TextBlock Text="Volante / Controle Simulado (Manual)" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="ActiveWheelCombo" SelectionChanged="OnQuickModeChanged" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="2">
+                                        <TextBlock Text="Backend / Driver de Saída" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="ActiveBackendCombo" SelectionChanged="OnQuickModeChanged" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="0">
+                                        <TextBlock Text="Protocolo USB HID (para backend USB/IP)" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="ActiveHidModeCombo" SelectionChanged="OnQuickModeChanged" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="2">
+                                        <TextBlock Text="Emissão do Câmbio H" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="ActiveShifterModeCombo" SelectionChanged="OnQuickModeChanged" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <WrapPanel>
+                                    <Button Content="Modo G29 (0 Deadzone)"
+                                            Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White"
+                                            Click="OnActivateG29ZeroDeadzoneClick" Margin="0,0,6,4" Padding="10,6" />
+                                    <Button Content="⚙ Configurar vJoy (32 Botões + FFB)"
+                                            Click="OnConfigureVJoyClick" Margin="0,0,6,4" Padding="10,6" />
+                                    <Button Content="Mapear Botões (Virtual ↔ Físico)"
+                                            Click="OnOpenButtonMapperClick" Margin="0,0,6,4" Padding="10,6" />
+                                    <Button Content="Zerar Centro Agora"
+                                            Click="OnZeroCenterClick" Margin="0,0,6,4" Padding="10,6" />
+                                    <Button Content="Resetar Rig p/ Template"
+                                            Click="OnResetActiveRigToTemplateClick" Margin="0,0,0,4" Padding="10,6" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <GroupBox x:Name="PhysicalInputGroup" Header="Entrada Física (Volante)">
+                                <StackPanel>
+                                    <TextBlock x:Name="RawSteerLabel" Text="Volante: 0.00" />
+                                    <ProgressBar x:Name="RawSteerBar" Minimum="-1" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="RawThrottleLabel" Text="Acelerador: 0%" />
+                                    <ProgressBar x:Name="RawThrottleBar" Minimum="0" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="RawBrakeLabel" Text="Freio: 0%" />
+                                    <ProgressBar x:Name="RawBrakeBar" Minimum="0" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="RawClutchLabel" Text="Embreagem: 0%" />
+                                    <ProgressBar x:Name="RawClutchBar" Minimum="0" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="RawButtonsLabel" Text="Botões físicos: -" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Grid.Column="2" Header="Saída Virtual Simulada">
+                                <StackPanel>
+                                    <TextBlock x:Name="OutSteerLabel" Text="Direção virtual: 0.00" />
+                                    <ProgressBar x:Name="OutSteerBar" Minimum="-1" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="OutThrottleLabel" Text="Acelerador virtual: 0%" />
+                                    <ProgressBar x:Name="OutThrottleBar" Minimum="0" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="OutBrakeLabel" Text="Freio virtual: 0%" />
+                                    <ProgressBar x:Name="OutBrakeBar" Minimum="0" Maximum="1" Height="10" Margin="0,4,0,8" />
+
+                                    <TextBlock x:Name="OutGearLabel" Text="Marcha: -" FontWeight="SemiBold" Margin="0,2,0,4" />
+                                    <TextBlock x:Name="OutButtonsLabel" Text="Botões ativos: -" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                                    <!-- RPM LEDs Strip -->
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="RPM LEDs: " Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                                        <Ellipse x:Name="RpmLed0" Width="12" Height="12" Fill="#2A2D39" Margin="4,0" />
+                                        <Ellipse x:Name="RpmLed1" Width="12" Height="12" Fill="#2A2D39" Margin="4,0" />
+                                        <Ellipse x:Name="RpmLed2" Width="12" Height="12" Fill="#2A2D39" Margin="4,0" />
+                                        <Ellipse x:Name="RpmLed3" Width="12" Height="12" Fill="#2A2D39" Margin="4,0" />
+                                        <Ellipse x:Name="RpmLed4" Width="12" Height="12" Fill="#2A2D39" Margin="4,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+                        </Grid>
+
+                        <GroupBox Header="Force Feedback, Telemetria de Torque &amp; Teste de Motor">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock x:Name="FfbConstantLabel" Text="Constant Force: 0.00" />
+                                        <ProgressBar x:Name="FfbConstantBar" Minimum="-1" Maximum="1" Height="8" Margin="0,3,0,6" />
+                                        <TextBlock x:Name="FfbSpringLabel" Text="Spring: 0% | Damper: 0%" />
+                                        <ProgressBar x:Name="FfbSpringBar" Minimum="0" Maximum="1" Height="8" Margin="0,3,0,6" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock x:Name="FfbFinalLabel" Text="Torque aplicado ao volante: 0%" FontWeight="SemiBold" />
+                                        <ProgressBar x:Name="FfbFinalBar" Minimum="-1" Maximum="1" Height="8" Margin="0,3,0,6" />
+                                        <TextBlock x:Name="FfbRumbleLabel" Text="Efeitos: -" Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Background="#161820" CornerRadius="4" Padding="10,8" Margin="0,8,0,0">
+                                    <StackPanel>
+                                        <WrapPanel Margin="0,0,0,6">
+                                            <Button Content="Auto-Teste Completo FFB" Click="OnFfbTestFullSweepClick"
+                                                    Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Margin="0,0,6,4" Padding="10,5" />
+                                            <Button Content="🔒 Testar Trava de Graus" Click="OnFfbTestLockClick" Margin="0,0,6,4" Padding="10,5" />
+                                            <Button Content="⬅ Puxar Esquerda" Click="OnFfbTestLeftClick" Margin="0,0,6,4" Padding="10,5" />
+                                            <Button Content="➡ Puxar Direita" Click="OnFfbTestRightClick" Margin="0,0,6,4" Padding="10,5" />
+                                            <Button Content="🎯 Testar Mola / Centro" Click="OnFfbTestSpringClick" Margin="0,0,6,4" Padding="10,5" />
+                                            <Button Content="📳 Testar Vibração" Click="OnFfbTestVibrationClick" Margin="0,0,6,4" Padding="10,5" />
+                                            <Button Content="⏹ Parar Força" Click="OnFfbTestStopClick" Padding="10,5" Margin="0,0,0,4" />
+                                        </WrapPanel>
+                                        <TextBlock x:Name="FfbTestResultLabel" Text="Clique em 'Auto-Teste Completo FFB' acima para movimentar o volante fisicamente e testar os motores."
+                                                   Foreground="{StaticResource Good}" FontSize="11.5" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: Mapa de Botões (Virtual ↔ Volante) -->
+            <TabItem x:Name="ButtonMapperTab" Header="Mapa de Botões (Virtual ↔ Volante)">
+                <DockPanel Margin="0,10,0,0">
+                    <!-- Top capture bar -->
+                    <Border x:Name="MapperBannerBorder" DockPanel.Dock="Top" Background="#1B2234" BorderBrush="#3B82F6" BorderThickness="1"
+                            CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="MapperPromptTitle" Text="Mapeador Interativo: Volante Virtual ↔ Volante Físico"
+                                           FontWeight="SemiBold" FontSize="13.5" />
+                                <TextBlock x:Name="MapperPromptSubtitle"
+                                           Text="1) Clique em um botão virtual à esquerda  →  2) Aperte o botão real no seu volante/câmbio físico (ou clique em B0..B31 à direita)."
+                                           Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                <CheckBox x:Name="PassThroughUnmappedCheck"
+                                          Content="Pass-through automático de botões não mapeados para o volante virtual (permite configurar extras no jogo)"
+                                          Checked="OnPassThroughUnmappedChanged" Unchecked="OnPassThroughUnmappedChanged"
+                                          FontSize="11.5" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <Button x:Name="MapperClearBtn" Content="Desvincular Selecionado" Click="OnMapperClearTargetClick"
+                                        IsEnabled="False" Margin="0,0,6,0" Padding="10,6" />
+                                <Button x:Name="MapperCancelBtn" Content="Cancelar Captura" Click="OnMapperCancelCaptureClick"
+                                        IsEnabled="False" Margin="0,0,6,0" Padding="10,6" />
+                                <Button Content="Restaurar Botões do Template" Click="OnResetActiveRigToTemplateClick"
+                                        Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Padding="10,6" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.25*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Virtual G29 / Shifter Buttons -->
+                        <GroupBox Grid.Column="0" Header="1. Botões Virtuais do Logitech G29 / G923 &amp; Câmbio H (Clique para escolher)">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="VirtualButtonsHost" Margin="0,4,4,4" />
+                            </ScrollViewer>
+                        </GroupBox>
+
+                        <!-- Right: Physical Wheel Buttons B0..B31 -->
+                        <GroupBox Grid.Column="2" Header="2. Botões Reais do Volante Físico (Aperte no volante ou clique aqui)">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Bottom" Background="#14161D" CornerRadius="4" Padding="10,8" Margin="0,8,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="MapperPhysicalLiveLabel" Text="Pressione qualquer botão no volante físico para testar..."
+                                                   FontWeight="SemiBold" FontSize="12" />
+                                        <TextBlock x:Name="MapperPovLiveLabel" Text="D-Pad / POV Físico: Centro"
+                                                   Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,2,0,6" />
+                                        <Border Background="#1B1F2A" CornerRadius="4" Padding="8,6">
+                                            <StackPanel>
+                                                <TextBlock Text="Atalho de Teclado Opcional (Macro p/ Botão Físico Selecionado)" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox x:Name="MacroKeyCombo" Margin="0,0,6,0" />
+                                                    <Button x:Name="MacroAssignBtn" Grid.Column="1" Content="Vincular Tecla" Click="OnMacroAssignClick" Padding="8,4" Margin="0,0,6,0" />
+                                                    <Button x:Name="MacroClearBtn" Grid.Column="2" Content="Limpar" Click="OnMacroClearClick" Padding="8,4" Margin="0" />
+                                                </Grid>
+                                                <TextBlock x:Name="MacroActiveSummary" Text="Selecione um botão B0..B31 acima para opcionalmente vinculá-lo a uma tecla do PC."
+                                                           Foreground="{StaticResource Muted}" FontSize="10.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <UniformGrid x:Name="PhysicalButtonsGrid" Columns="4" Margin="0,4,0,0" />
+                                </ScrollViewer>
+                            </DockPanel>
+                        </GroupBox>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- TAB 3: Jogos & Perfis -->
+            <TabItem Header="Jogos &amp; Perfis">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="310" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Catálogo de Jogos">
+                        <DockPanel>
+                            <CheckBox x:Name="AutoSwitchGameCheck" DockPanel.Dock="Top"
+                                      Content="Trocar perfil automaticamente pelo .exe"
+                                      Checked="OnWorkspaceFlagChanged" Unchecked="OnWorkspaceFlagChanged"
+                                      Margin="0,0,0,8" />
+                            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                <Button Content="Duplicar" Click="OnDuplicateProfileClick" Margin="0,0,6,4" Padding="10,5" />
+                                <Button Content="Excluir" Click="OnDeleteProfileClick" Margin="0,0,6,4" Padding="10,5" />
+                                <Button Content="Restaurar Presets" Click="OnRestorePresetsClick" Margin="0,0,6,4" Padding="10,5" />
+                                <Button Content="Exportar (.json)" Click="OnExportProfileClick" Margin="0,0,6,4" Padding="10,5" />
+                                <Button Content="Importar (.json)" Click="OnImportProfileClick" Margin="0,0,0,4" Padding="10,5" />
+                            </WrapPanel>
+                            <ListBox x:Name="ProfilesListBox" DisplayMemberPath="Name" SelectionChanged="OnProfileListSelectionChanged" />
+                        </DockPanel>
+                    </GroupBox>
+
+                    <GroupBox Grid.Column="2" Header="Detalhes do Perfil Selecionado">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Nome do Perfil" Foreground="{StaticResource Muted}" FontSize="11.5" />
+                                <TextBox x:Name="ProfileNameBox" Margin="0,4,0,10" />
+
+                                <TextBlock Text="Descrição / Notas de Configuração no Jogo" Foreground="{StaticResource Muted}" FontSize="11.5" />
+                                <TextBox x:Name="ProfileDescBox" AcceptsReturn="True" TextWrapping="Wrap" Height="64" Margin="0,4,0,10" />
+
+                                <TextBlock Text="Executáveis (.exe) para troca automática (separados por vírgula)" Foreground="{StaticResource Muted}" FontSize="11.5" />
+                                <TextBox x:Name="ProfileExesBox" Margin="0,4,0,14" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Modelo Alvo" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="ProfileWheelCombo" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Backend" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="ProfileBackendCombo" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Content="Ativar Este Perfil Agora" Click="OnActivateSelectedProfileClick"
+                                            Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Margin="0,0,8,0" Padding="14,7" />
+                                    <Button Content="Salvar Alterações do Perfil" Click="OnSaveSelectedProfileMetaClick" Padding="14,7" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 4: Testes & Calibração -->
+            <TabItem x:Name="CalibrationTab" Header="Testes &amp; Calibração">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,10,0,0">
+                        <GroupBox Header="Bancada de Teste de Calibração do Volante (Curso, Centro &amp; Ângulo)">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock x:Name="CalibDiagAngleLabel" Text="Ângulo Atual: 0.0° (Bruto X: 32768)" FontWeight="SemiBold" FontSize="13.5" />
+                                        <ProgressBar x:Name="CalibDiagSteerBar" Minimum="-1" Maximum="1" Height="12" Margin="0,6,0,6" />
+                                        <TextBlock x:Name="CalibDiagBoundsLabel" Text="Limites calibrados: Esq=0 | Centro=32768 | Dir=65535" Foreground="{StaticResource Muted}" FontSize="11.5" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock x:Name="CalibDiagPedalsLabel" Text="Pedais — Acel: 0% | Freio: 0% | Embr: 0%" FontWeight="SemiBold" FontSize="13" />
+                                        <TextBlock x:Name="CalibDiagBackendLabel" Text="Saída virtual ativa: -" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,4,0,6" TextWrapping="Wrap" />
+                                        <WrapPanel>
+                                            <Button Content="Definir Centro Aqui" Click="OnZeroCenterClick" Margin="0,0,6,4" Padding="9,5" />
+                                            <Button Content="Definir Limite Esquerdo Aqui" Click="OnCalibSetLeftLimitClick" Margin="0,0,6,4" Padding="9,5" />
+                                            <Button Content="Definir Limite Direito Aqui" Click="OnCalibSetRightLimitClick" Margin="0,0,6,4" Padding="9,5" />
+                                            <Button Content="Restaurar Curso 0..65535" Click="OnCalibResetBoundsClick" Margin="0,0,0,4" Padding="9,5" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Background="#161820" CornerRadius="4" Padding="10,8" Margin="0,4,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Ajuste Manual Rápido de Eixos &amp; Pedais (para qualquer volante USB)" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Eixo Direção" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3" />
+                                                <ComboBox x:Name="ManualSteerAxisCombo" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Eixo Acelerador" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3" />
+                                                <ComboBox x:Name="ManualThrottleAxisCombo" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4">
+                                                <TextBlock Text="Eixo Freio" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3" />
+                                                <ComboBox x:Name="ManualBrakeAxisCombo" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="6">
+                                                <TextBlock Text="Eixo Embreagem" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3" />
+                                                <ComboBox x:Name="ManualClutchAxisCombo" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="8" VerticalAlignment="Bottom">
+                                                <CheckBox x:Name="ManualClutchEnabledCheck" Content="Embreagem ativa" Margin="0,0,0,4" />
+                                                <Button Content="Aplicar Eixos" Click="OnApplyManualAxesClick" Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Padding="10,5" Margin="0" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <TextBlock Text="Modo dos pedais:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,4" />
+                                            <Button Content="Separados Invertidos (65535→0 • Logitech/TM)" Click="OnPedalPresetInvertedClick" Margin="0,0,6,4" Padding="8,4" />
+                                            <Button Content="Separados Normais (0→65535 • Kalkan/PXN)" Click="OnPedalPresetNormalClick" Margin="0,0,6,4" Padding="8,4" />
+                                            <Button Content="Combinados no mesmo eixo (Multilaser/Hori)" Click="OnPedalPresetCombinedClick" Margin="0,0,0,4" Padding="8,4" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Laboratório de Teste de Force Feedback (Volante Físico)">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="210" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="60" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Intensidade da Força de Teste (%)" VerticalAlignment="Center" />
+                                    <Slider x:Name="FfbTestIntensitySlider" Grid.Column="1" Minimum="20" Maximum="100" Value="65" TickFrequency="5" IsSnapToTickEnabled="True" />
+                                    <TextBlock Text="{Binding ElementName=FfbTestIntensitySlider, Path=Value, StringFormat={}{0:0}%}" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Content="🔄 Executar Auto-Teste Completo (Esq → Dir → Vibração → Centro)"
+                                            Click="OnFfbTestFullSweepClick" Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White"
+                                            Margin="0,0,8,6" Padding="12,6" />
+                                    <Button Content="⬅ Puxar p/ Esquerda" Click="OnFfbTestLeftClick" Margin="0,0,8,6" Padding="11,6" />
+                                    <Button Content="➡ Puxar p/ Direita" Click="OnFfbTestRightClick" Margin="0,0,8,6" Padding="11,6" />
+                                    <Button Content="🎯 Testar Mola de Centro (3s)" Click="OnFfbTestSpringClick" Margin="0,0,8,6" Padding="11,6" />
+                                    <Button Content="📳 Testar Vibração / Zebra" Click="OnFfbTestVibrationClick" Margin="0,0,8,6" Padding="11,6" />
+                                    <Button Content="⏹ Parar Força" Click="OnFfbTestStopClick" Margin="0,0,0,6" Padding="11,6" />
+                                </WrapPanel>
+
+                                <Border Background="#14161D" CornerRadius="4" Padding="10,8">
+                                    <TextBlock x:Name="CalibTabFfbReportLabel" Text="Pronto para testar. Clique em qualquer botão acima para acionar o motor do volante."
+                                               Foreground="{StaticResource Good}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Assistente Passo a Passo Completo (Volante, Pedais, Borboletas, Câmbio H e Botões)">
+                            <StackPanel>
+                                <ProgressBar x:Name="WizardProgress" Minimum="0" Maximum="100" Height="10" Margin="0,0,0,12" />
+                                <TextBlock x:Name="WizardStepCount" Text="Passo 0/0" Foreground="{StaticResource Muted}" Margin="0,0,0,6" />
+                                <TextBlock x:Name="WizardPrompt" Text="Clique em Iniciar para calibrar passo a passo seu volante, pedais, borboletas e câmbio H."
+                                           FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                <TextBlock x:Name="WizardFeedback" Text="" Foreground="{StaticResource Good}" Margin="0,0,0,14" />
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="WizardStartBtn" Content="Iniciar Assistente" Click="OnWizardStartClick" Margin="0,0,8,0" Padding="14,7" />
+                                    <Button x:Name="WizardConfirmBtn" Content="Confirmar Passo" Click="OnWizardConfirmClick" IsEnabled="False" Margin="0,0,8,0" Padding="14,7" />
+                                    <Button x:Name="WizardSkipBtn" Content="Pular Passo" Click="OnWizardSkipClick" IsEnabled="False" Padding="14,7" />
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 4: Direção, Pedais & FFB -->
+            <TabItem Header="Direção, Pedais &amp; FFB">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,10,0,0">
+                        <GroupBox Header="Direção e Ângulo de Giro">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="230" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="70" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="Rotação física do volante (°)" VerticalAlignment="Center" />
+                                <Slider x:Name="RotationSlider" Grid.Row="0" Grid.Column="1" Minimum="180" Maximum="1080" TickFrequency="90" IsSnapToTickEnabled="True" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="RotationVal" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="1" Text="Ângulo útil virtual (°)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="AngleSlider" Grid.Row="1" Grid.Column="1" Minimum="90" Maximum="1080" TickFrequency="10" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="AngleVal" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="2" Text="Zona morta central (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="DeadzoneSlider" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="15" TickFrequency="0.5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="DeadzoneVal" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="3" Text="Anti-deadzone (para FH3/FH4) (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="AntiDeadzoneSlider" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="25" TickFrequency="0.5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="AntiDeadzoneVal" Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="4" Text="Curva (1.0 = linear)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="CurveSlider" Grid.Row="4" Grid.Column="1" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="CurveVal" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="5" Text="Modo da trava física (End-Stop)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <ComboBox x:Name="LockModeCombo" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,8,0,0" SelectionChanged="OnTuneComboChanged" />
+
+                                <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Vertical" Margin="0,10,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="SoftLockCheck" Content="Ativar trava de rotação (batente FFB no ângulo configurado)" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,0,20,0" />
+                                        <CheckBox x:Name="InvertSteerCheck" Content="Inverter eixo de direção" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="AutoRangeGameCheck" Content="Permitir que o jogo altere o ângulo automaticamente (Logitech 0xF8 0x81)"
+                                              Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </GroupBox>
+
+                        <GroupBox Header="Force Feedback, Mola e Vibração">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="230" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="70" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="Ganho Geral FFB (%)" VerticalAlignment="Center" />
+                                <Slider x:Name="MasterFfbSlider" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="MasterFfbVal" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="1" Text="Força Constante / Torque (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="ConstantSlider" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="ConstantVal" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="2" Text="Amortecimento (Damper) (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="DamperSlider" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="DamperVal" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="3" Text="Força de Auto-Centralização (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="SpringSlider" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="SpringVal" Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="4" Text="Vibração Rumble Xbox (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="RumbleSlider" Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="RumbleVal" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="5" Text="Força da Trava Física / Batente (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="SoftLockStrengthSlider" Grid.Row="5" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="SoftLockStrengthVal" Grid.Row="5" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="6" Text="Força Mínima FFB / Anti-Folga (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="MinForceSlider" Grid.Row="6" Grid.Column="1" Minimum="0" Maximum="25" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="MinForceVal" Grid.Row="6" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <StackPanel Grid.Row="7" Grid.ColumnSpan="3" Orientation="Vertical" Margin="0,10,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="SpringCheck" Content="Mola de retorno ativa" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,0,20,0" />
+                                        <CheckBox x:Name="RumbleCheck" Content="Rumble Xbox ativo" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="InvertFfbCheck" Content="Inverter polaridade do Force Feedback (necessário no Kalkan G500; desmarque na maioria dos outros volantes)"
+                                              Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </GroupBox>
+
+                        <GroupBox Header="Pedais (Zonas Mortas &amp; Progressividade do Freio)">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="230" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="70" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="Zona morta Acelerador (%)" VerticalAlignment="Center" />
+                                <Slider x:Name="ThrottleDeadzoneSlider" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="20" TickFrequency="0.5" IsSnapToTickEnabled="True" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="ThrottleDeadzoneVal" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="1" Text="Zona morta Freio (%)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="BrakeDeadzoneSlider" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="20" TickFrequency="0.5" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="BrakeDeadzoneVal" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="2" Text="Curva do Freio (1.0 = linear, &gt;1 = prog.)" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <Slider x:Name="BrakeCurveSlider" Grid.Row="2" Grid.Column="1" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,8,0,0" ValueChanged="OnTuneSliderChanged" />
+                                <TextBlock x:Name="BrakeCurveVal" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            </Grid>
+                        </GroupBox>
+
+                        <GroupBox Header="Câmbio H, Comportamento Universal &amp; Inicialização">
+                            <StackPanel>
+                                <CheckBox x:Name="AutoClutchCheck" Content="Auto-embreagem (segurar LB em trocas sequenciais no FH3/FH4)" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,0,0,6" />
+                                <CheckBox x:Name="AutoSelectWheelCheck" Content="Detectar volante físico e carregar template/calibração automaticamente ao conectar" Checked="OnWorkspaceFlagChanged" Unchecked="OnWorkspaceFlagChanged" Margin="0,0,0,6" />
+                                <CheckBox x:Name="AutoUncloakCheck" Content="Restaurar visibilidade do volante físico (desativar cloak HidHide) ao sair ou desplugar" Checked="OnWorkspaceFlagChanged" Unchecked="OnWorkspaceFlagChanged" Margin="0,0,0,6" />
+                                <CheckBox x:Name="CompanionXboxCheck" Content="Ativar controle Xbox 360 secundário em paralelo (apenas se o jogo exigir controle auxiliar)" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,0,0,6" />
+                                <CheckBox x:Name="AutoStartCheck" Content="Iniciar automaticamente com o Windows" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" Margin="0,0,0,6" />
+                                <CheckBox x:Name="StartMinimizedCheck" Content="Iniciar minimizado na bandeja quando aberto com o Windows" Checked="OnTuneCheckChanged" Unchecked="OnTuneCheckChanged" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <Button Content="Salvar e Aplicar Configurações" Click="OnSaveTuningClick"
+                                Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Padding="16,9"
+                                HorizontalAlignment="Left" Margin="0,4,0,16" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 6: Drivers & Modo Universal -->
+            <TabItem x:Name="DriversTab" Header="Drivers &amp; Modo Universal">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,10,0,0">
+                        <GroupBox Header="Diagnóstico e Instalação em 1 Clique dos Drivers Virtuais">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,10">
+                                    <Button Content="Atualizar Diagnóstico" Click="OnRefreshDriversClick" Padding="12,6" Margin="0,0,8,4" />
+                                    <Button x:Name="InstallAllDriversBtn" Content="⚡ Instalar Todos os Drivers (All-in-One)" Click="OnInstallAllDriversClick"
+                                            Background="{StaticResource Good}" BorderBrush="{StaticResource Good}" Foreground="#0B140C" FontWeight="Bold" Padding="12,6" Margin="0,0,12,4" />
+                                    <TextBlock x:Name="AllInOneBundleStatusText" Text="" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,0,4" />
+                                </WrapPanel>
+
+                                <!-- Driver rows -->
+                                <Grid Margin="0,8,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="ViGEmBus (Xbox 360 Plug &amp; Play)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="VigemStatusText" Grid.Column="1" Text="-" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button x:Name="InstallVigemBtn" Content="Instalar ViGEmBus" Click="OnInstallVigemClick" Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Download" Tag="https://github.com/nefarius/ViGEmBus/releases/latest" Click="OnOpenUrlClick" Padding="10,4" Margin="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="usbip-win2 (G29 / G923 / G27 / G25 / DFGT)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="UsbIpStatusText" Grid.Column="1" Text="-" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button x:Name="InstallUsbIpBtn" Content="Instalar usbip-win2" Click="OnInstallUsbIpClick" Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Conectar USB/IP" Click="OnUsbIpAttachClick" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Desconectar" Click="OnUsbIpDetachClick" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Download" Tag="https://github.com/vadimgrn/usbip-win2/releases/latest" Click="OnOpenUrlClick" Padding="10,4" Margin="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="vJoy 2.2.x (DirectInput Wheel + FFB)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="VJoyStatusText" Grid.Column="1" Text="-" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button x:Name="InstallVJoyBtn" Content="Instalar vJoy" Click="OnInstallVJoyClick" Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="⚙ Configurar vJoy" Click="OnConfigureVJoyClick" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Download" Tag="https://github.com/njz3/vJoy/releases/latest" Click="OnOpenUrlClick" Padding="10,4" Margin="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="HidHide (Oculta Volante Físico)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="HidHideStatusText" Grid.Column="1" Text="-" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button x:Name="InstallHidHideBtn" Content="Instalar HidHide" Click="OnInstallHidHideClick" Background="{StaticResource PrimaryBtn}" BorderBrush="{StaticResource PrimaryBtn}" Foreground="White" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Ocultar Volante Atual" Click="OnHidHideOnClick" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Mostrar Volante Atual" Click="OnHidHideOffClick" Margin="0,0,6,0" Padding="10,4" />
+                                        <Button Content="Download" Tag="https://github.com/nefarius/HidHide/releases/latest" Click="OnOpenUrlClick" Padding="10,4" Margin="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Logitech G Hub / LGS (Opcional)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="LogitechStatusText" Grid.Column="1" Text="-" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </Grid>
+
+                                <ProgressBar x:Name="DriverInstallProgress" Minimum="0" Maximum="100" Height="8" Margin="0,10,0,4" Visibility="Collapsed" />
+                                <TextBlock x:Name="DriverActionResultText" Text="" Foreground="{StaticResource Accent}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Guia Rápido: Qualquer Volante PC em Forza, Assetto, ETS2, BeamNG e Arcades">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                                    • <Bold>Modo imediato (só ViGEmBus):</Bold> clique em <Bold>Instalar ViGEmBus</Bold> se ainda não tiver e escolha <Bold>Controle Xbox 360 Universal</Bold> ou <Bold>Forza Horizon 3 / 4</Bold>. Funciona com qualquer volante USB (Kalkan, Logitech, Thrustmaster, PXN, Multilaser, Hori, genérico) com conversão automática do câmbio H e rumble/FFB.
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                                    • <Bold>Modo Volante Real Logitech (G29 046D:C24F / G923 C266 / G27 C29B / G25 C299 / DFGT C29A):</Bold> instale o <Bold>usbip-win2</Bold> e o <Bold>HidHide</Bold> (para evitar duplo input). Os jogos passam a enxergar um volante Logitech genuíno com 900°, embreagem, câmbio H direto e Force Feedback completo traduzido para o seu volante físico!
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}">
+                                    Dica para outros volantes: se o volante puxar para o lado errado no teste de Force Feedback, desmarque 'Inverter polaridade do FFB' na aba Direção, Pedais &amp; FFB (ou selecione o template da sua marca na aba Monitor). No Kalkan G500, mantenha a chave no modo PC/DirectInput (PID 2355).
+                                </TextBlock>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

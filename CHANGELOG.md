@@ -1,11 +1,12 @@
 # Changelog
 
-Todas as mudanças relevantes do **KalganBridge** serão documentadas neste arquivo.
+Todas as mudanças relevantes do **WheelBridge** serão documentadas neste arquivo.
 
 ## [v2.1.0] — 2026-12-19
 
 ### Adicionado
-- **Identidade visual própria:** novo logotipo (`assets/logo.png`) e ícone multi-resolução Windows (`assets/kalganbridge.ico`) integrados à janela, barra de tarefas, executável e ícone da bandeja do sistema.
+- **Rebrand para WheelBridge:** o projeto, solução, namespaces, executáveis (`WheelBridge.exe` / `WheelBridge-Lite.exe`), ferramenta CLI (`WheelProbe`) e ícone (`assets/wheelbridge.ico`) foram renomeados de *KalganBridge* para **WheelBridge** para refletir o suporte universal a múltiplos volantes, mantendo suporte nativo completo ao **Kalkan G500** (`11FF:2355`). Perfis em `%AppData%\KalganBridge` e o registro de inicialização automática são migrados automaticamente.
+- **Identidade visual própria:** novo logotipo (`assets/logo.png`) e ícone multi-resolução Windows (`assets/wheelbridge.ico`) integrados à janela, barra de tarefas, executável e ícone da bandeja do sistema.
 - **Limite de rotação configurável (90° a 1080°) com trava física (Hard-Lock FFB):** presets rápidos (`270°`, `360°`, `540°`, `720°`, `900°`, `1080°`), slider fino, seletor do curso físico do volante (padrão atualizado para **1080°** no Kalkan G500) e modos **Hard-Lock**, **Firme**, **Progressiva** e **Desligada**.
 - **Motor de end-stop prioritário:** atenua FFB do jogo que empurra além do limite, aplica até 100% do torque de retenção (independente do ganho geral), reforça *damper*, faz frenagem preditiva e amortece o rebote. Inclui teste dedicado **Testar Trava de Graus** e suporte opcional ao comando Logitech `0xF8 0x81`.
 - **Configuração simplificada em 1 clique:** seletor unificado na aba principal com opção **Automático** e botão **Auto-Configurar** (detecta o volante físico, aplica o template adequado e escolhe o melhor driver disponível). Opções técnicas recolhidas em **Opções Avançadas**.
@@ -19,7 +20,7 @@ Todas as mudanças relevantes do **KalganBridge** serão documentadas neste arqu
 - **Hot-path sem alocações por frame:** removidas alocações LINQ/`ToList`/`HashSet`/`INPUT[]` em `UniversalMapper.MapWheel` e `KeyboardMacroOutput.Update` (loop de alta frequência).
 - **Interface WPF com baixo uso de CPU:** todos os `SolidColorBrush` dinâmicos agora são pré-alocados e congelados (*frozen*); o timer de UI pausa atualizações visuais quando a janela está minimizada ou oculta na bandeja, e só redesenha abas ativas.
 - **Migração automática de perfis (`v1 → v2`):** preserva calibrações anteriores ao atualizar o Kalkan G500 para 1080°, Hard-Lock 100% e os dois botões extras do câmbio.
-- **CI/CD & Release:** `build-release.ps1 -Both` agora gera `KalganBridge.exe` (All-in-One), `KalganBridge-Lite.exe` e `SHA256SUMS.txt` sem sobrescrever artefatos; workflow GitHub Actions corrigido com `permissions: contents: write` e notas automáticas de release.
+- **CI/CD & Release:** `build-release.ps1 -Both` agora gera `WheelBridge.exe` (All-in-One), `WheelBridge-Lite.exe` e `SHA256SUMS.txt` sem sobrescrever artefatos; workflow GitHub Actions corrigido com `permissions: contents: write` e notas automáticas de release.
 - Removido o duplicado `drivers/drivers.zip` (~42,9 MB), mantendo apenas os 4 instaladores oficiais individuais.
 
 ## [v2.0.0]

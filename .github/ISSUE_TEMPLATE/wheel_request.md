@@ -15,7 +15,7 @@ Informe a marca, modelo e se deseja suporte como **volante físico de entrada** 
 - **Possui embreagem / câmbio H / botões extras no câmbio?**
 - **Polaridade do FFB:** (precisa inverter FFB como no Kalkan G500 ou padrão?)
 
-## Saída do `KalganProbe --quick` (recomendado)
+## Saída do `WheelProbe --quick` (recomendado)
 ```text
-Cole aqui a saída de: dotnet run --project tools\KalganProbe -- --quick
+Cole aqui a saída de: dotnet run --project tools\WheelProbe -- --quick
 ```

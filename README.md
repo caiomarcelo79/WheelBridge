@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="assets/logo.png" alt="KalganBridge Logo" width="128" height="128" />
+  <img src="assets/logo.png" alt="WheelBridge Logo" width="128" height="128" />
 </p>
 
-<h1 align="center">KalganBridge — Ponte Universal de Volantes para PC</h1>
+<h1 align="center">WheelBridge — Ponte Universal de Volantes para PC</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/versão-v2.1.0-1D6FE2" alt="Versão v2.1.0" />
   <img src="https://img.shields.io/badge/.NET-8.0%20Windows%20x64-512BD4" alt=".NET 8 Windows x64" />
-  <img src="https://img.shields.io/badge/testes-93%20aprovados-4CAF50" alt="93 Testes Aprovados" />
+  <img src="https://img.shields.io/badge/testes-94%20aprovados-4CAF50" alt="94 Testes Aprovados" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licença-MIT-green.svg" alt="Licença MIT" /></a>
 </p>
 
@@ -31,8 +31,8 @@ Ponte universal open-source em **.NET 8 (Windows)** para fazer praticamente **qu
 
 | Versão | Arquivo | Conteúdo | Ideal para |
 |---|---|---|---|
-| **All-in-One (Offline)** | `KalganBridge.exe` | Runtime .NET 8 + os **4 instaladores oficiais de drivers embutidos** (`ViGEmBus`, `HidHide`, `usbip-win2`, `vJoy`) | Instalação rápida em 1 clique sem internet |
-| **Lite (Online)** | `KalganBridge-Lite.exe` | Apenas o aplicativo portátil + runtime .NET 8 (baixa drivers sob demanda) | Download menor para quem já tem os drivers |
+| **All-in-One (Offline)** | `WheelBridge.exe` | Runtime .NET 8 + os **4 instaladores oficiais de drivers embutidos** (`ViGEmBus`, `HidHide`, `usbip-win2`, `vJoy`) | Instalação rápida em 1 clique sem internet |
+| **Lite (Online)** | `WheelBridge-Lite.exe` | Apenas o aplicativo portátil + runtime .NET 8 (baixa drivers sob demanda) | Download menor para quem já tem os drivers |
 
 > A pasta [`drivers/`](drivers/README.md) mantém apenas os 4 instaladores oficiais individuais (cada um abaixo de 30 MB). Toda release acompanha `SHA256SUMS.txt` para verificação de integridade.
 
@@ -60,10 +60,10 @@ Ponte universal open-source em **.NET 8 (Windows)** para fazer praticamente **qu
 ## Como Compilar Localmente
 
 ```powershell
-# 1. Executar suíte de testes unitários (93 testes)
-dotnet test KalganBridge.sln -c Release
+# 1. Executar suíte de testes unitários (94 testes)
+dotnet test WheelBridge.sln -c Release
 
-# 2. Gerar KalganBridge.exe (All-in-One) + KalganBridge-Lite.exe + SHA256SUMS.txt
+# 2. Gerar WheelBridge.exe (All-in-One) + WheelBridge-Lite.exe + SHA256SUMS.txt
 powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Both
 
 # 3. Ou gerar apenas All-in-One / apenas Lite
@@ -71,17 +71,17 @@ powershell -ExecutionPolicy Bypass -File .\build-release.ps1
 powershell -ExecutionPolicy Bypass -File .\build-release.ps1 -Lite
 
 # 4. Diagnosticar drivers e inspecionar volantes DirectInput
-dotnet run --project tools\KalganProbe -- --quick
+dotnet run --project tools\WheelProbe -- --quick
 ```
 
 ---
 
 ## Publicando no GitHub (Releases Automáticas)
 
-O workflow [`.github/workflows/ci-release.yml`](.github/workflows/ci-release.yml) roda testes em todo push/PR e publica automaticamente `KalganBridge.exe`, `KalganBridge-Lite.exe` e `SHA256SUMS.txt` na aba **Releases** sempre que uma tag `v*` é enviada:
+O workflow [`.github/workflows/ci-release.yml`](.github/workflows/ci-release.yml) roda testes em todo push/PR e publica automaticamente `WheelBridge.exe`, `WheelBridge-Lite.exe` e `SHA256SUMS.txt` na aba **Releases** sempre que uma tag `v*` é enviada:
 
 ```powershell
-git tag -a v2.1.0 -m "KalganBridge v2.1.0"
+git tag -a v2.1.0 -m "WheelBridge v2.1.0"
 git push origin main --tags
 ```
 
@@ -96,11 +96,13 @@ git push origin main --tags
 
 ## Arquitetura, Contribuição & Licença
 
-- `src/KalganBridge.Core` — perfis, presets, direção/pedais, câmbio H, mapeador universal, descritores USB/HID PID e decodificadores FFB.
-- `src/KalganBridge.Infrastructure` — DirectInput, motor FFB (`WheelEffects`), servidor USB/IP, `vJoy`, `ViGEmBus`, `HidHide` e macros de teclado.
-- `src/KalganBridge.App` — interface WPF dark, ícone/bandeja Win32 e inicialização com o Windows.
-- `tools/KalganProbe` — ferramenta CLI de diagnóstico de hardware e drivers.
+- `src/WheelBridge.Core` — perfis, presets, direção/pedais, câmbio H, mapeador universal, descritores USB/HID PID e decodificadores FFB.
+- `src/WheelBridge.Infrastructure` — DirectInput, motor FFB (`WheelEffects`), servidor USB/IP, `vJoy`, `ViGEmBus`, `HidHide` e macros de teclado.
+- `src/WheelBridge.App` — interface WPF dark, ícone/bandeja Win32 e inicialização com o Windows.
+- `tools/WheelProbe` — ferramenta CLI de diagnóstico de hardware e drivers.
 - `tests/` — suíte de testes unitários xUnit.
+
+> *Migração automática:* usuários vindos da versão anterior (**KalganBridge**) têm `%AppData%\KalganBridge` e o atalho de inicialização migrados automaticamente para **WheelBridge** no primeiro arranque.
 
 Contribuições são muito bem-vindas! Veja [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md) e [`SECURITY.md`](SECURITY.md).
 

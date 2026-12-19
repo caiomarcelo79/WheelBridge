@@ -27,7 +27,7 @@ if (-not $Lite) {
 }
 
 Write-Host "=== 1/4 Executando testes unitários ===" -ForegroundColor Cyan
-dotnet test KalganBridge.sln -c Release
+dotnet test WheelBridge.sln -c Release
 if ($LASTEXITCODE -ne 0) {
     throw "Falha nos testes unitários. Abortando publicação."
 }
@@ -51,13 +51,13 @@ function Publish-Variant {
 
     try {
         # Clear App's win-x64 intermediate DLL/caches so changing EmbedDrivers always updates embedded resources
-        $appRidObj = Join-Path $root "src\KalganBridge.App\obj\Release\net8.0-windows\win-x64"
+        $appRidObj = Join-Path $root "src\WheelBridge.App\obj\Release\net8.0-windows\win-x64"
         if (Test-Path $appRidObj) {
             Remove-Item $appRidObj -Recurse -Force -ErrorAction SilentlyContinue
         }
 
         Write-Host "=== Publicando $OutputName ($Label, win-x64 single-file) ===" -ForegroundColor Cyan
-        dotnet publish "src\KalganBridge.App\KalganBridge.App.csproj" `
+        dotnet publish "src\WheelBridge.App\WheelBridge.App.csproj" `
             -c Release `
             -r win-x64 `
             --self-contained true `
@@ -69,15 +69,15 @@ function Publish-Variant {
             -p:EmbedDrivers=$embedFlag `
             -p:DebugType=none `
             -p:DebugSymbols=false `
-            -o $tmpDir
+            -o $tmpDir | Out-Host
 
         if ($LASTEXITCODE -ne 0) {
             throw "Falha ao publicar $OutputName ($Label)."
         }
 
-        $builtExe = Join-Path $tmpDir "KalganBridge.exe"
+        $builtExe = Join-Path $tmpDir "WheelBridge.exe"
         if (-not (Test-Path $builtExe)) {
-            throw "KalganBridge.exe não foi gerado em $tmpDir."
+            throw "WheelBridge.exe não foi gerado em $tmpDir."
         }
 
         $destExe = Join-Path $releaseDir $OutputName
@@ -94,14 +94,14 @@ function Publish-Variant {
 Write-Host "=== 2/4 Publicando executáveis ===" -ForegroundColor Cyan
 $published = @()
 if ($Both) {
-    $published += Publish-Variant -EmbedDrivers $true -OutputName "KalganBridge.exe" -Label "All-in-One (com 4 drivers embutidos)"
-    $published += Publish-Variant -EmbedDrivers $false -OutputName "KalganBridge-Lite.exe" -Label "Lite (online)"
+    $published += Publish-Variant -EmbedDrivers $true -OutputName "WheelBridge.exe" -Label "All-in-One (com 4 drivers embutidos)"
+    $published += Publish-Variant -EmbedDrivers $false -OutputName "WheelBridge-Lite.exe" -Label "Lite (online)"
 }
 elseif ($Lite) {
-    $published += Publish-Variant -EmbedDrivers $false -OutputName "KalganBridge.exe" -Label "Lite (online)"
+    $published += Publish-Variant -EmbedDrivers $false -OutputName "WheelBridge.exe" -Label "Lite (online)"
 }
 else {
-    $published += Publish-Variant -EmbedDrivers $true -OutputName "KalganBridge.exe" -Label "All-in-One (com 4 drivers embutidos)"
+    $published += Publish-Variant -EmbedDrivers $true -OutputName "WheelBridge.exe" -Label "All-in-One (com 4 drivers embutidos)"
 }
 
 Write-Host "=== 3/4 Gerando SHA256SUMS.txt ===" -ForegroundColor Cyan

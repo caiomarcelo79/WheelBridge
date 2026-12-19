@@ -17,6 +17,7 @@ TestResults/
 err.txt
 out.txt
 kalgan-report*.txt
+wheel-report*.txt
 drivers/*.zip
 drivers/*.yaml
 drivers/*.part

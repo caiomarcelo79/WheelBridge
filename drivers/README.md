@@ -1,6 +1,6 @@
 # Bundled Virtual Drivers (All-in-One)
 
-Esta pasta reúne os **4 instaladores oficiais de drivers** usados pelo **KalganBridge** para que qualquer usuário possa configurar tudo offline em 1 clique diretamente pelo aplicativo (`Drivers & Modo Universal -> Instalar Todos os Drivers (All-in-One)`):
+Esta pasta reúne os **4 instaladores oficiais de drivers** usados pelo **WheelBridge** para que qualquer usuário possa configurar tudo offline em 1 clique diretamente pelo aplicativo (`Drivers & Modo Universal -> Instalar Todos os Drivers (All-in-One)`):
 
 | Driver | Arquivo | Versão | Projeto Oficial | Uso |
 |---|---|---|---|---|

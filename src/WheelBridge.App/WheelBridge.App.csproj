@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>WheelBridge</AssemblyName>
+    <RootNamespace>WheelBridge.App</RootNamespace>
+    <Version>2.1.0</Version>
+    <Product>WheelBridge — Universal PC Steering Wheel Bridge</Product>
+    <AssemblyTitle>WheelBridge</AssemblyTitle>
+    <Authors>Caio Marcelo Campos &amp; WheelBridge Contributors</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <Description>Ponte universal de volantes DirectInput (Kalkan G500 1080° Hard-Lock, Logitech, Thrustmaster, PXN e genéricos) para G29/G923/G920/G27/G25/DFGT/T300RS/T150/T500RS/TX/vJoy/Xbox 360.</Description>
+    <ApplicationIcon>..\..\assets\wheelbridge.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\wheelbridge.ico" Link="Assets\wheelbridge.ico" />
+    <Resource Include="..\..\assets\logo.png" Link="Assets\logo.png" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EmbedDrivers)' == 'true'">
+    <EmbeddedResource Include="..\..\drivers\*.exe" LogicalName="WheelBridge.EmbeddedDrivers.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WheelBridge.Infrastructure\WheelBridge.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
