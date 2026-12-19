@@ -1,0 +1,66 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A40B5A02-9858-4AF3-8E87-2EBDA4C6DCE0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KalganBridge.Core", "src\KalganBridge.Core\KalganBridge.Core.csproj", "{E3CDE028-C8F9-4624-8400-7AA3BCB901D0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{90FBF9C2-8CAB-414E-B9DC-B30D20D5A378}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KalganBridge.Core.Tests", "tests\KalganBridge.Core.Tests\KalganBridge.Core.Tests.csproj", "{C50ABEB4-2BC8-49DD-BC55-BBF6DAF043CB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KalganBridge.Infrastructure", "src\KalganBridge.Infrastructure\KalganBridge.Infrastructure.csproj", "{1E1B2F7B-2F4A-4265-8A0F-332345877483}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{AC2318DC-19F2-4A11-8EB3-D081C8E65F6F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KalganProbe", "tools\KalganProbe\KalganProbe.csproj", "{5D33ABE9-B19F-4A68-A82D-3D7509CFECCC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KalganBridge.App", "src\KalganBridge.App\KalganBridge.App.csproj", "{22AB498C-3513-48A4-B63D-DB45B7E7E0D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KalganBridge.Infrastructure.Tests", "tests\KalganBridge.Infrastructure.Tests\KalganBridge.Infrastructure.Tests.csproj", "{BC2F054F-99B2-45B9-B002-850839E4B6D9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E3CDE028-C8F9-4624-8400-7AA3BCB901D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E3CDE028-C8F9-4624-8400-7AA3BCB901D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E3CDE028-C8F9-4624-8400-7AA3BCB901D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E3CDE028-C8F9-4624-8400-7AA3BCB901D0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C50ABEB4-2BC8-49DD-BC55-BBF6DAF043CB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C50ABEB4-2BC8-49DD-BC55-BBF6DAF043CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C50ABEB4-2BC8-49DD-BC55-BBF6DAF043CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C50ABEB4-2BC8-49DD-BC55-BBF6DAF043CB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E1B2F7B-2F4A-4265-8A0F-332345877483}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E1B2F7B-2F4A-4265-8A0F-332345877483}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E1B2F7B-2F4A-4265-8A0F-332345877483}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E1B2F7B-2F4A-4265-8A0F-332345877483}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D33ABE9-B19F-4A68-A82D-3D7509CFECCC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D33ABE9-B19F-4A68-A82D-3D7509CFECCC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D33ABE9-B19F-4A68-A82D-3D7509CFECCC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D33ABE9-B19F-4A68-A82D-3D7509CFECCC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22AB498C-3513-48A4-B63D-DB45B7E7E0D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22AB498C-3513-48A4-B63D-DB45B7E7E0D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22AB498C-3513-48A4-B63D-DB45B7E7E0D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22AB498C-3513-48A4-B63D-DB45B7E7E0D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BC2F054F-99B2-45B9-B002-850839E4B6D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC2F054F-99B2-45B9-B002-850839E4B6D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC2F054F-99B2-45B9-B002-850839E4B6D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC2F054F-99B2-45B9-B002-850839E4B6D9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E3CDE028-C8F9-4624-8400-7AA3BCB901D0} = {A40B5A02-9858-4AF3-8E87-2EBDA4C6DCE0}
+		{C50ABEB4-2BC8-49DD-BC55-BBF6DAF043CB} = {90FBF9C2-8CAB-414E-B9DC-B30D20D5A378}
+		{1E1B2F7B-2F4A-4265-8A0F-332345877483} = {A40B5A02-9858-4AF3-8E87-2EBDA4C6DCE0}
+		{5D33ABE9-B19F-4A68-A82D-3D7509CFECCC} = {AC2318DC-19F2-4A11-8EB3-D081C8E65F6F}
+		{22AB498C-3513-48A4-B63D-DB45B7E7E0D6} = {A40B5A02-9858-4AF3-8E87-2EBDA4C6DCE0}
+		{BC2F054F-99B2-45B9-B002-850839E4B6D9} = {90FBF9C2-8CAB-414E-B9DC-B30D20D5A378}
+	EndGlobalSection
+EndGlobal

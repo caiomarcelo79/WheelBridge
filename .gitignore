@@ -1,0 +1,27 @@
+# Build outputs
+bin/
+obj/
+release/
+TestResults/
+*.pdb
+*.log
+
+# IDE / User files
+.vs/
+*.user
+*.suo
+*.Cache
+*.DotSettings.user
+
+# Diagnostics / Temporary downloads
+err.txt
+out.txt
+kalgan-report*.txt
+drivers/*.zip
+drivers/*.yaml
+drivers/*.part
+drivers/*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
